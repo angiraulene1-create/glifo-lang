@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.vsix
+node_modules/
+.vscode/
+/tmp/
+
+# Archivos generados por compilar/transpilar en ejemplos
+ejemplos/*.py

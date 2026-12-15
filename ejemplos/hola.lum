@@ -1,0 +1,4 @@
+// Hola mundo en Lumbre
+funcion principal() {
+    imprimir("¡Hola, mundo desde Lumbre!")
+}

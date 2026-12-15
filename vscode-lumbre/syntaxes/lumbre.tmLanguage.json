@@ -1,0 +1,150 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Lumbre",
+  "scopeName": "source.lumbre",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#constants" },
+    { "include": "#functions" },
+    { "include": "#structs" },
+    { "include": "#operators" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.lumbre",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.lumbre",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.lumbre",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.lumbre",
+              "match": "\\\\(n|r|t|\\\\|\"|\\{|\\})"
+            },
+            {
+              "name": "meta.interpolation.lumbre",
+              "begin": "\\{",
+              "end": "\\}",
+              "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.lumbre" } },
+              "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.lumbre" } },
+              "patterns": [ { "include": "source.lumbre" } ]
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.lumbre",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.lumbre",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.float.lumbre",
+          "match": "\\b\\d+\\.\\d+([eE][+-]?\\d+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.lumbre",
+          "match": "\\b\\d+\\b"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.lumbre",
+          "match": "\\b(si|sino|osi|mientras|para|en|repetir|hasta|romper|continuar|devolver|devuelve|coincide|segun|caso|otro|elegir|intentar|atrapar|finalmente|lanzar|esperar|asincrono|async|await|retornar|importar|desde|como|publico|privado|externo)\\b"
+        },
+        {
+          "name": "storage.type.lumbre",
+          "match": "\\b(funcion|variable|mutable|constante|estructura|rasgo|enum|implementar|tipo|prueba)\\b"
+        },
+        {
+          "name": "keyword.operator.logical.lumbre",
+          "match": "\\b(y|o|no|es)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "support.type.lumbre",
+          "match": "\\b(entero|entero32|entero64|decimal|decimal32|decimal64|texto|logico|bool|lista|mapa|conjunto|resultado|opcion|vacio|nulo|byte|dinamico|cualquiera)\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.lumbre",
+          "match": "\\b(verdadero|falso|nulo|nada)\\b"
+        },
+        {
+          "name": "variable.language.lumbre",
+          "match": "\\b(yo|este)\\b"
+        },
+        {
+          "name": "support.constant.lumbre",
+          "match": "\\b(Bien|Error|Algo|Nada|PI|E)\\b"
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "name": "entity.name.function.lumbre",
+          "match": "\\b([a-zA-Z_áéíóúñÁÉÍÓÚÑ][a-zA-Z0-9_áéíóúñÁÉÍÓÚÑ]*)\\s*(?=\\()"
+        }
+      ]
+    },
+    "structs": {
+      "patterns": [
+        {
+          "name": "entity.name.type.lumbre",
+          "match": "\\b([A-ZÁÉÍÓÚÑ][a-zA-Z0-9_áéíóúñÁÉÍÓÚÑ]*)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.lumbre",
+          "match": "(\\|>|=>|->|==|!=|<=|>=|\\?\\?|\\.\\.|\\+=|-=|\\*=|/=|%=|\\+|-|\\*|/|%|=|<|>|\\?|\\||&)"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.lumbre",
+          "match": "[,:;.]"
+        }
+      ]
+    }
+  }
+}

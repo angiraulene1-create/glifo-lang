@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Verificar ejemplos
+        run: |
+          set -e
+          for f in ejemplos/*.lum; do
+            echo "== verificar $f =="
+            python3 lumbre.py verificar "$f"
+          done
+      - name: Ejecutar ejemplos clave
+        run: |
+          set -e
+          python3 lumbre.py ejecutar ejemplos/hola.lum
+          python3 lumbre.py ejecutar ejemplos/tipos.lum
+          python3 lumbre.py ejecutar ejemplos/propagar.lum
+          python3 lumbre.py ejecutar ejemplos/completo.lum
+      - name: Ejecutar pruebas
+        run: |
+          set -e
+          python3 lumbre.py probar ejemplos/prueba.lum
+          python3 lumbre.py probar ejemplos/pruebas_nuevo.lum

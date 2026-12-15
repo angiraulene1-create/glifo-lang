@@ -1,0 +1,84 @@
+{
+  "name": "lumbre-vscode",
+  "displayName": "Lumbre Language",
+  "description": "Soporte para Lumbre (.lum): resaltado de sintaxis, snippets y comandos para ejecutar/verificar. Compatible con VS Code, VSCodium y forks.",
+  "version": "0.1.0",
+  "publisher": "lumbre-lang",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "lumbre",
+    "lum",
+    "spanish",
+    "lenguaje",
+    "programming language"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:lumbre",
+    "onCommand:lumbre.runFile",
+    "onCommand:lumbre.verifyFile"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "lumbre",
+        "aliases": [
+          "Lumbre",
+          "lumbre"
+        ],
+        "extensions": [
+          ".lum"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "lumbre",
+        "scopeName": "source.lumbre",
+        "path": "./syntaxes/lumbre.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "lumbre",
+        "path": "./snippets/lumbre.code-snippets"
+      }
+    ],
+    "commands": [
+      {
+        "command": "lumbre.runFile",
+        "title": "Lumbre: Ejecutar archivo"
+      },
+      {
+        "command": "lumbre.verifyFile",
+        "title": "Lumbre: Verificar archivo"
+      }
+    ],
+    "configuration": {
+      "title": "Lumbre",
+      "properties": {
+        "lumbre.commandPath": {
+          "type": "string",
+          "default": "lumbre",
+          "description": "Ruta al comando de Lumbre (ej: lumbre, ./lumbre, o python3 /ruta/lumbre.py)."
+        }
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/angiraulene1-create/lumbre-lang.git"
+  },
+  "bugs": {
+    "url": "https://github.com/angiraulene1-create/lumbre-lang/issues"
+  },
+  "homepage": "https://github.com/angiraulene1-create/lumbre-lang"
+}

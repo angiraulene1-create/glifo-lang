@@ -581,6 +581,13 @@ class SentVar(Sent):
     col: int = 0
 
 @dataclass
+class SentTipoAlias(Sent):
+    nombre: str
+    tipo: str
+    linea: int = 0
+    col: int = 0
+
+@dataclass
 class Bloque(Sent):
     sentencias: list[Sent]
 
@@ -759,13 +766,12 @@ class Parser:
             return SentImportar(nombre, alias='__modulo__')
         if self.verificar('TIPO'):
             # alias de tipo: tipo X = ...
-            self.avanzar()
+            tok = self.avanzar()
             nombre = self.consumir('IDENT', 'Se esperaba nombre de tipo').valor
             self.consumir('ASIGNAR', "Se esperaba '=' en alias de tipo")
-            # consumir hasta fin de línea/sentencia simplificado
-            self._saltar_tipo()
+            tipo = self._leer_tipo()
             self.coincidir('PUNTO_COMA')
-            return SentVar(nombre, 'tipo', Literal(None), constante=True)
+            return SentTipoAlias(nombre, tipo, tok.linea, tok.col)
         return self.sentencia()
 
     def _saltar_tipo(self):
@@ -1584,6 +1590,14 @@ class Parser:
         if t.tipo == 'IDENT' and t.valor == 'fn' and self.mirar(1).tipo == 'PAREN_IZQ':
             return self._lambda_fn()
 
+        if t.tipo == 'IDENT' and t.valor == 'seguro':
+            tok = self.avanzar()
+            expr = self._unario()
+            # si ya es lambda, pasarla directo; si es llamada/expresión, envolver para ejecución diferida
+            if isinstance(expr, LambdaExpr):
+                return Llamada(Identificador('seguro', tok.linea, tok.col), [expr], [], tok.linea, tok.col)
+            return Llamada(Identificador('seguro', tok.linea, tok.col), [LambdaExpr([], [SentDevuelve(expr)])], [], tok.linea, tok.col)
+
         if t.tipo == 'IDENT':
             self.avanzar()
             return Identificador(t.valor, t.linea, t.col)
@@ -1978,6 +1992,13 @@ class Interprete:
         g.definir('pausa', lambda s: time.sleep(s))
         g.definir('entorno', lambda k, d=None: os.environ.get(k, d))
         g.definir('salir', lambda code=0: (_ for _ in ()).throw(SystemExit(code)))
+        def _seguro(fn, *args):
+            try:
+                return ResultadoLumbre(True, self._llamar(fn, list(args)))
+            except Exception as e:
+                msg = e.mensaje if isinstance(e, ErrorLumbre) else str(e)
+                return ResultadoLumbre(False, msg)
+        g.definir('seguro', _seguro)
 
     def _afirmar(self, cond, msg='Afirmación fallida'):
         if not cond:
@@ -2147,6 +2168,10 @@ class Interprete:
             return None
         if isinstance(s, SentDesdeImportar):
             self._importar_desde(s.ruta, s.nombres, env)
+            return None
+        if isinstance(s, SentTipoAlias):
+            # alias de tipo: solo metadata para el verificador/runtime
+            env.definir(s.nombre, s.tipo, constante=True)
             return None
         if isinstance(s, SentIntentar):
             try:
@@ -2676,6 +2701,7 @@ class Verificador:
         self.funcs: dict[str, tuple[int, list[str], Optional[str]]] = {}  # nombre -> (min_aridad, tipos_params, retorno)
         self.structs: dict[str, dict[str, str]] = {}
         self.enums: dict[str, list[str]] = {}
+        self.type_aliases: dict[str, str] = {}
         self._ret_esperado: Optional[str] = None
 
     def push(self): self.ambitos.append(dict()); self.consts.append(set())
@@ -2714,9 +2740,16 @@ class Verificador:
             'lista':'lista','mapa':'mapa','diccionario':'mapa','conjunto':'lista',
             'vacio':'vacio','void':'vacio','nulo':'nulo',
             'cualquiera':'cualquiera','dinamico':'cualquiera','any':'cualquiera',
+            'funcion':'funcion','función':'funcion',
         }
-        base = t.split('<')[0].strip().lower()
-        return mapa.get(base, base)
+        base = t.split('<')[0].strip()
+        base_lower = base.lower()
+        # resolver alias de tipo conocido
+        if hasattr(self, 'type_aliases') and base in self.type_aliases:
+            return self._norm_tipo(self.type_aliases[base])
+        if hasattr(self, 'type_aliases') and base_lower in self.type_aliases:
+            return self._norm_tipo(self.type_aliases[base_lower])
+        return mapa.get(base_lower, base_lower)
 
     def _tipos_compatibles(self, esperado: str, real: str) -> bool:
         e = self._norm_tipo(esperado)
@@ -2821,6 +2854,7 @@ class Verificador:
             'donde':'funcion','seleccionar':'funcion','tomar':'funcion','saltar':'funcion','primero':'funcion','ultimo':'funcion','plano':'funcion','unicos':'funcion','contar':'funcion',
             'afirmar_igual':'funcion','afirmar_verdadero':'funcion','afirmar_falso':'funcion','aleatorio':'funcion','mezclar':'funcion','elegir_al_azar':'funcion',
             'ahora':'funcion','pausa':'funcion','entorno':'funcion','salir':'funcion','es_nulo':'funcion','es_numero':'funcion','es_texto':'funcion','es_lista':'funcion','es_mapa':'funcion',
+            'seguro':'funcion',
         }
         for b, t in builtins_tipos.items():
             self.definir(b, t)
@@ -2834,6 +2868,10 @@ class Verificador:
         for k,v in aridades.items():
             self.funcs[k] = (v, [], None)
         # primer paso: registrar funciones/estructuras/enums top-level
+        for s in prog.sentencias:
+            if isinstance(s, SentTipoAlias):
+                self.type_aliases[s.nombre] = s.tipo
+                self.definir(s.nombre, 'tipo')
         for s in prog.sentencias:
             if isinstance(s, SentFuncion):
                 min_ar = sum(1 for p in s.params if p[2] is None)
@@ -2850,6 +2888,8 @@ class Verificador:
             elif isinstance(s, SentEnum):
                 self.enums[s.nombre] = s.variantes
                 self.definir(s.nombre, 'enum')
+            elif isinstance(s, SentTipoAlias):
+                pass
             elif isinstance(s, SentVar):
                 # tipo declarado o inferido
                 t = self._norm_tipo(s.tipo_anot) if s.tipo_anot else 'desconocido'
@@ -2977,6 +3017,8 @@ class Verificador:
             self.definir(alias)
         elif isinstance(s, SentDesdeImportar):
             for n in s.nombres: self.definir(n)
+        elif isinstance(s, SentTipoAlias):
+            self.definir(s.nombre, 'tipo')
 
     def _expr(self, e):
         if e is None: return

@@ -8,11 +8,11 @@
 
 - Sintaxis y palabras clave en español (`si`, `mientras`, `para`, `funcion`, `estructura`, etc.)
 - Intérprete propio (lexer + parser + AST + evaluador) en `lumbre.py`
-- Tipado opcional + verificación estática (`lumbre verificar`)
+- Tipado opcional + verificación estática (`lumbre verificar`) y alias de tipos (`tipo Entero = entero`)
 - Errores con ubicación `archivo:línea:columna`
 - Funciones, lambdas (`fn(x) => x * 2`), closures, recursión
 - Estructuras + métodos, enums
-- `resultado` tipo `Bien/Error`, `segun/coincide`, operador `?` (propagación)
+- `resultado` tipo `Bien/Error`, `segun/coincide`, operador `?` (propagación), `seguro`
 - Listas/mapas, slices, comprehensions, pipe (`|>`)
 - `intentar/atrapar/finalmente`, `asincrono/esperar/lanzar` (básico)
 - Módulos `.lum` locales (`importar ...`)

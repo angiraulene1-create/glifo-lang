@@ -16,9 +16,14 @@ jobs:
         run: |
           set -e
           for f in ejemplos/*.lum; do
+            case "$f" in
+              *tipos_mal.lum) echo "== skip (espera errores) $f =="; continue ;;
+            esac
             echo "== verificar $f =="
             python3 lumbre.py verificar "$f"
           done
+          # confirmar que el ejemplo malo sí falla
+          ! python3 lumbre.py verificar ejemplos/tipos_mal.lum
       - name: Ejecutar ejemplos clave
         run: |
           set -e

@@ -15,24 +15,25 @@ jobs:
       - name: Verificar ejemplos
         run: |
           set -e
-          for f in ejemplos/*.lum; do
+          for f in ejemplos/*.glf; do
             case "$f" in
-              *tipos_mal.lum) echo "== skip (espera errores) $f =="; continue ;;
+              *tipos_mal.glf) echo "== skip (espera errores) $f =="; continue ;;
             esac
             echo "== verificar $f =="
-            python3 lumbre.py verificar "$f"
+            python3 glifo.py verificar "$f"
           done
           # confirmar que el ejemplo malo sí falla
-          ! python3 lumbre.py verificar ejemplos/tipos_mal.lum
+          ! python3 glifo.py verificar ejemplos/tipos_mal.glf
       - name: Ejecutar ejemplos clave
         run: |
           set -e
-          python3 lumbre.py ejecutar ejemplos/hola.lum
-          python3 lumbre.py ejecutar ejemplos/tipos.lum
-          python3 lumbre.py ejecutar ejemplos/propagar.lum
-          python3 lumbre.py ejecutar ejemplos/completo.lum
+          python3 glifo.py ejecutar ejemplos/hola.glf
+          python3 glifo.py ejecutar ejemplos/tipos.glf
+          python3 glifo.py ejecutar ejemplos/propagar.glf
+          python3 glifo.py ejecutar ejemplos/completo.glf
+          python3 glifo.py ejecutar src/glifo/nucleo.glf
       - name: Ejecutar pruebas
         run: |
           set -e
-          python3 lumbre.py probar ejemplos/prueba.lum
-          python3 lumbre.py probar ejemplos/pruebas_nuevo.lum
+          python3 glifo.py probar ejemplos/prueba.glf
+          python3 glifo.py probar ejemplos/pruebas_nuevo.glf

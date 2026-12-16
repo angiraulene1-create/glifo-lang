@@ -1,6 +1,6 @@
 # Guía de Glifo
 
-Glifo es un lenguaje de programación en **español** (archivos `.glf`, compatible con `.lum`) creado para **IXTELAVAR S.A.S.** (rama **Zavrex Tonal**), con vocación de ser lenguaje de scripts del ecosistema **Tlaxtrelom Engine**.
+Glifo es un lenguaje de programación en **español** (archivos `.glf`) creado para **IXTELAVAR S.A.S.** (rama **Zavrex Tonal**), con vocación de ser lenguaje de scripts del ecosistema **Tlaxtrelom Engine**.
 
 Esta guía explica cómo instalarlo, ejecutarlo y usar sus funciones principales.
 
@@ -84,7 +84,7 @@ glifo nuevo hola.glf
 ## 4. Comandos CLI
 
 ```bash
-glifo ejecutar <archivo.glf>      # Ejecuta un programa (.glf o .lum)
+glifo ejecutar <archivo.glf>      # Ejecuta un programa (.glf)
 glifo verificar <archivo.glf>     # Verificación estática (nombres + tipos)
 glifo probar <archivo.glf>        # Ejecuta funciones prueba_* / prueba "..."
 glifo repl                        # Consola interactiva
@@ -445,7 +445,7 @@ Detecta, entre otros:
 - campos inválidos en structs
 - errores de aridad en llamadas (advertencias)
 
-Ejemplo de error de tipo: `ejemplos/tipos_mal.lum`.
+Ejemplo de error de tipo: `ejemplos/tipos_mal.glf`.
 
 ---
 

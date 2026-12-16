@@ -12,8 +12,8 @@ function getActiveGlifoFile() {
     return null;
   }
   const doc = editor.document;
-  if (!['glifo', 'lumbre'].includes(doc.languageId) && !doc.fileName.endsWith('.glf') && !doc.fileName.endsWith('.lum')) {
-    vscode.window.showErrorMessage('El archivo activo no es .glf/.lum');
+  if (doc.languageId !== 'glifo' && !doc.fileName.endsWith('.glf')) {
+    vscode.window.showErrorMessage('El archivo activo no es .glf');
     return null;
   }
   if (doc.isDirty) {

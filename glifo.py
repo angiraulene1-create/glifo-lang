@@ -2651,17 +2651,14 @@ class Interprete:
         return True
 
     def _importar(self, ruta: str, alias: Optional[str], env: Entorno):
-        # archivo .glf/.lum local (tiene prioridad para módulos del proyecto)
-        if ruta.endswith('.glf') or ruta.endswith('.lum') or '/' in ruta or ruta.startswith('.'):
+        # archivo .glf local (tiene prioridad para módulos del proyecto)
+        if ruta.endswith('.glf') or '/' in ruta or ruta.startswith('.'):
             candidatos = [ruta, os.path.join(os.path.dirname(self._nombre_fuente or ''), ruta)]
         else:
             ruta_arch_glf = ruta.replace('.', '/') + '.glf'
-            ruta_arch_lum = ruta.replace('.', '/') + '.lum'
             candidatos = [
                 ruta_arch_glf,
-                ruta_arch_lum,
                 os.path.join(os.path.dirname(self._nombre_fuente or ''), ruta_arch_glf),
-                os.path.join(os.path.dirname(self._nombre_fuente or ''), ruta_arch_lum),
             ]
         for cand in candidatos:
             if cand and os.path.exists(cand):
@@ -3276,7 +3273,7 @@ def uso():
     print("Empresa: IXTELAVAR S.A.S. | Rama: Zavrex Tonal / Tlaxtrelom Engine")
     print()
     print("Uso:")
-    print("  glifo ejecutar <archivo.glf>      Ejecuta un programa (.glf o .lum)")
+    print("  glifo ejecutar <archivo.glf>      Ejecuta un programa Glifo")
     print("  glifo verificar <archivo.glf>     Verificación estática (nombres + tipos)")
     print("  glifo probar <archivo.glf>        Ejecuta funciones prueba_* / prueba \"...\"")
     print("  glifo repl                        REPL interactivo")
@@ -3442,7 +3439,7 @@ def cmd_verificar(ruta: str) -> int:
 
 
 def cmd_nuevo(nombre: str) -> int:
-    if not nombre.endswith('.glf') and not nombre.endswith('.lum'):
+    if not nombre.endswith('.glf'):
         nombre += '.glf'
     if os.path.exists(nombre):
         print(f"Ya existe: {nombre}", file=sys.stderr)
@@ -3511,22 +3508,22 @@ def main(argv: list[str]) -> int:
         uso(); return 0
     cmd = argv[1]
     if cmd in ('ejecutar', 'run', 'correr'):
-        if len(argv) < 3: print('Falta el archivo .glf/.lum'); return 1
+        if len(argv) < 3: print('Falta el archivo .glf'); return 1
         return cmd_ejecutar(argv[2], argv[3:])
     if cmd in ('compilar', 'build', 'transpilar'):
-        if len(argv) < 3: print('Falta el archivo .glf/.lum'); return 1
+        if len(argv) < 3: print('Falta el archivo .glf'); return 1
         return cmd_compilar(argv[2])
     if cmd in ('probar', 'test', 'pruebas'):
-        if len(argv) < 3: print('Falta el archivo .glf/.lum'); return 1
+        if len(argv) < 3: print('Falta el archivo .glf'); return 1
         return cmd_probar(argv[2])
     if cmd in ('verificar', 'check', 'revisar'):
-        if len(argv) < 3: print('Falta el archivo .glf/.lum'); return 1
+        if len(argv) < 3: print('Falta el archivo .glf'); return 1
         return cmd_verificar(argv[2])
     if cmd in ('ast',):
-        if len(argv) < 3: print('Falta el archivo .glf/.lum'); return 1
+        if len(argv) < 3: print('Falta el archivo .glf'); return 1
         return cmd_ast(argv[2])
     if cmd in ('tokens',):
-        if len(argv) < 3: print('Falta el archivo .glf/.lum'); return 1
+        if len(argv) < 3: print('Falta el archivo .glf'); return 1
         return cmd_tokens(argv[2])
     if cmd in ('repl', 'interactivo', 'consola'):
         return cmd_repl()
@@ -3537,7 +3534,7 @@ def main(argv: list[str]) -> int:
         return cmd_nuevo(nombre)
     if cmd in ('ayuda', '-h', '--help', 'help'):
         uso(); return 0
-    if (cmd.endswith('.glf') or cmd.endswith('.lum')) and os.path.exists(cmd):
+    if cmd.endswith('.glf') and os.path.exists(cmd):
         return cmd_ejecutar(cmd, argv[2:])
     uso(); return 1
 

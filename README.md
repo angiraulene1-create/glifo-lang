@@ -1,6 +1,6 @@
 # Glifo
 
-**Glifo** es un lenguaje de programación en **español** (archivos `.glf`, compatible con `.lum`) creado para **IXTELAVAR S.A.S.** dentro de la rama **Zavrex Tonal**, con vocación de integrarse al ecosistema de **Tlaxtrelom Engine**.
+**Glifo** es un lenguaje de programación en **español** (archivos `.glf`) creado para **IXTELAVAR S.A.S.** dentro de la rama **Zavrex Tonal**, con vocación de integrarse al ecosistema de **Tlaxtrelom Engine**.
 
 > Estado: **experimental (v0.6.0, bootstrap)**. Ya es usable para escribir y ejecutar programas reales en español, con verificador estático básico, REPL, pruebas y una base de auto-hospedaje.
 
@@ -30,7 +30,7 @@ función principal() {
 ## Comandos
 
 ```bash
-glifo ejecutar <archivo.glf>      # Ejecuta (.glf o .lum)
+glifo ejecutar <archivo.glf>      # Ejecuta (.glf)
 glifo verificar <archivo.glf>     # Verificación estática (nombres + tipos)
 glifo probar <archivo.glf>        # Ejecuta pruebas
 glifo repl                        # Consola interactiva
@@ -56,7 +56,7 @@ glifo compilar <archivo.glf>      # Empaqueta ejecutable Python (bootstrap)
 - Estructuras + métodos (`yo`), enums
 - `Bien/Error`, `segun/coincide`, `?`, `seguro`, `intentar/atrapar`
 - Listas/mapas/slices/comprehensions/pipe
-- Módulos `.glf`/`.lum`
+- Módulos `.glf`
 - REPL, pruebas, AST/tokens
 - Extensión VS Code/VSCodium/forks (`vscode-glifo/`)
 

@@ -1,7 +1,7 @@
 {
   "name": "glifo-vscode",
   "displayName": "Glifo Language",
-  "description": "Soporte para Glifo (.glf/.lum): resaltado de sintaxis, snippets y comandos para ejecutar/verificar. Compatible con VS Code, VSCodium y forks. (IXTELAVAR / Zavrex Tonal)",
+  "description": "Soporte para Glifo (.glf): resaltado de sintaxis, snippets y comandos para ejecutar/verificar. Compatible con VS Code, VSCodium y forks. (IXTELAVAR / Zavrex Tonal)",
   "version": "0.2.0",
   "publisher": "ixtelavar",
   "license": "MIT",
@@ -15,12 +15,11 @@
   "keywords": [
     "glifo",
     "glf",
-    "lum",
-    "lumbre",
     "spanish",
     "lenguaje",
     "ixtelavar",
-    "zavrex"
+    "zavrex",
+    "espanol"
   ],
   "main": "./extension.js",
   "activationEvents": [
@@ -34,13 +33,10 @@
         "id": "glifo",
         "aliases": [
           "Glifo",
-          "glifo",
-          "Lumbre",
-          "lumbre"
+          "glifo"
         ],
         "extensions": [
-          ".glf",
-          ".lum"
+          ".glf"
         ],
         "configuration": "./language-configuration.json"
       }

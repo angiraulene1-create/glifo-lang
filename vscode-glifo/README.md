@@ -1,10 +1,10 @@
 # Glifo para VS Code / VSCodium (y forks)
 
-Extensión para editar y ejecutar archivos **Glifo** (`.glf`, compatible con `.lum`) en VS Code, VSCodium y forks compatibles.
+Extensión para editar y ejecutar archivos **Glifo** (`.glf`) en VS Code, VSCodium y forks compatibles.
 
 ## Incluye
 
-- Resaltado de sintaxis para `.glf` y `.lum`
+- Resaltado de sintaxis para `.glf`
 - Comentarios, brackets y auto-cierre
 - Snippets (función, si, para, estructura, prueba, etc.)
 - Comandos:

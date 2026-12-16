@@ -3,7 +3,7 @@
   "displayName": "Glifo Language",
   "description": "Soporte para Glifo (.glf/.lum): resaltado de sintaxis, snippets y comandos para ejecutar/verificar. Compatible con VS Code, VSCodium y forks. (IXTELAVAR / Zavrex Tonal)",
   "version": "0.2.0",
-  "publisher": "lumbre-lang",
+  "publisher": "ixtelavar",
   "license": "MIT",
   "engines": {
     "vscode": "^1.80.0"

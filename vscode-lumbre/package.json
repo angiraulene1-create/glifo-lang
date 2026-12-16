@@ -1,7 +1,7 @@
 {
   "name": "lumbre-vscode",
   "displayName": "Lumbre Language",
-  "description": "Soporte para Lumbre (.lum): resaltado de sintaxis, snippets y comandos para ejecutar/verificar. Compatible con VS Code, VSCodium y forks.",
+  "description": "(Legado) Extensión Lumbre. Usa vscode-glifo para Glifo (.glf). Soporte para Lumbre (.lum): resaltado de sintaxis, snippets y comandos para ejecutar/verificar. Compatible con VS Code, VSCodium y forks.",
   "version": "0.1.0",
   "publisher": "lumbre-lang",
   "license": "MIT",
@@ -75,10 +75,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/angiraulene1-create/lumbre-lang.git"
+    "url": "https://github.com/angiraulene1-create/glifo-lang.git"
   },
   "bugs": {
-    "url": "https://github.com/angiraulene1-create/lumbre-lang/issues"
+    "url": "https://github.com/angiraulene1-create/glifo-lang/issues"
   },
-  "homepage": "https://github.com/angiraulene1-create/lumbre-lang"
+  "homepage": "https://github.com/angiraulene1-create/glifo-lang"
 }

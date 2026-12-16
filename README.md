@@ -1,106 +1,79 @@
 # Glifo
 
-**Glifo** es un lenguaje de programación en **español** (archivos `.glf`, compatible con `.lum`) creado para **IXTELAVAR S.A.S.** dentro de la rama **Zavrex Tonal**, como lenguaje de scripts con vocación de integrarse al ecosistema de **Tlaxtrelom Engine**.
+**Glifo** es un lenguaje de programación en **español** (archivos `.glf`, compatible con `.lum`) creado para **IXTELAVAR S.A.S.** dentro de la rama **Zavrex Tonal**, con vocación de integrarse al ecosistema de **Tlaxtrelom Engine**.
 
-> Estado: **experimental (v0.6.0, bootstrap)**. Tiene intérprete real, REPL, pruebas, verificador estático básico y un núcleo escrito en Glifo (`src/glifo/nucleo.glf`). El runtime actual está en Python como etapa de bootstrap (como hacen muchos lenguajes en su nacimiento).
+> Estado: **experimental (v0.6.0, bootstrap)**. Ya es usable para escribir y ejecutar programas reales en español, con verificador estático básico, REPL, pruebas y una base de auto-hospedaje.
 
-## Por qué “Glifo”
+## Instalación rápida
 
-- Es una palabra española, corta y fácil de teclear.
-- Conecta con la identidad mesoamericana/mexicana.
-- Representa la idea central: el código como escritura.
+```bash
+git clone https://github.com/angiraulene1-create/glifo-lang.git
+cd glifo-lang
+python3 glifo.py ejecutar ejemplos/hola.glf
+```
 
-## Qué trae
+Opcional (launcher):
 
-- Sintaxis en español, con soporte de **acentos y ñ** (`función/funcion`, `según/segun`, etc.)
-- Intérprete propio (lexer + parser + AST + evaluador)
-- Tipado opcional + verificación estática (`glifo verificar`)
-- Alias de tipos (`tipo Entero = entero`)
-- Errores con ubicación `archivo:línea:columna`
-- Funciones, lambdas (`fn(x) => x * 2`), closures, recursión
-- Estructuras + métodos, enums
-- `Bien/Error`, `segun/coincide`, operador `?`, `seguro`
-- Listas/mapas, slices, comprehensions, pipe (`|>`)
-- `intentar/atrapar/finalmente`, `asincrono/esperar/lanzar` (básico)
-- Módulos `.glf`/`.lum`
-- REPL, pruebas, AST/tokens
-- Extensión para VS Code / VSCodium / forks
+```bash
+chmod +x glifo
+./glifo ejecutar ejemplos/hola.glf
+```
 
-## Ejemplo
+## Hola mundo
 
 ```glifo
-función saludar(nombre: texto) -> texto {
-    devuelve "¡Hola, {nombre}!"
-}
-
-estructura Proyecto {
-    nombre: texto
-    version: texto
-    activo: logico = verdadero
-
-    función etiqueta() -> texto {
-        devuelve "{yo.nombre} v{yo.version}"
-    }
-}
-
 función principal() {
-    variable p = Proyecto(nombre="Glifo", version="0.6.0")
-    escribir(saludar("IXTELAVAR"))
-    escribir(p.etiqueta())
-
-    variable pares = [n para n en 1..=10 si n % 2 == 0]
-    escribir("Pares: {pares}")
+    escribir("¡Hola, Glifo!")
 }
 ```
 
-## Uso
-
-Requiere **Python 3** (bootstrap).
+## Comandos
 
 ```bash
-./glifo ejecutar ejemplos/hola.glf
-./glifo verificar ejemplos/tipos.glf
-./glifo probar ejemplos/prueba.lum
-./glifo repl
+glifo ejecutar <archivo.glf>      # Ejecuta (.glf o .lum)
+glifo verificar <archivo.glf>     # Verificación estática (nombres + tipos)
+glifo probar <archivo.glf>        # Ejecuta pruebas
+glifo repl                        # Consola interactiva
+glifo nuevo <archivo.glf>         # Crea plantilla
+glifo ast <archivo.glf>           # AST
+glifo tokens <archivo.glf>        # Tokens
+glifo compilar <archivo.glf>      # Empaqueta ejecutable Python (bootstrap)
 ```
 
-Comandos:
+## Documentación
 
-```bash
-glifo ejecutar <archivo.glf>    # Ejecuta (.glf o .lum)
-glifo verificar <archivo.glf>   # Verificación estática (nombres + tipos)
-glifo probar <archivo.glf>      # Ejecuta prueba_* / prueba "..."
-glifo repl                      # Consola interactiva
-glifo ast <archivo.glf>         # AST
-glifo tokens <archivo.glf>      # Tokens
-glifo compilar <archivo.glf>    # Empaqueta ejecutable Python (bootstrap)
-```
+- **Guía completa (cómo usarlo):** [`docs/GUIA.md`](docs/GUIA.md)
+- **Referencia rápida:** [`docs/REFERENCIA_RAPIDA.md`](docs/REFERENCIA_RAPIDA.md)
+- **Especificación:** [`ESPECIFICACION.md`](ESPECIFICACION.md)
+- **Bootstrap/self-host:** [`bootstrap/README.md`](bootstrap/README.md)
+
+## Qué incluye
+
+- Sintaxis en español con **acentos/ñ** (`función/funcion`, etc.)
+- Tipado opcional + verificador estático (`verificar`)
+- Alias de tipos (`tipo Entero = entero`)
+- Funciones, lambdas, closures, recursión
+- Estructuras + métodos (`yo`), enums
+- `Bien/Error`, `segun/coincide`, `?`, `seguro`, `intentar/atrapar`
+- Listas/mapas/slices/comprehensions/pipe
+- Módulos `.glf`/`.lum`
+- REPL, pruebas, AST/tokens
+- Extensión VS Code/VSCodium/forks (`vscode-glifo/`)
 
 ## Auto-hospedaje (bootstrap)
 
-Glifo ya incluye código escrito en Glifo:
-
-- `src/glifo/nucleo.glf`: núcleo experimental (lexer/parser/evaluador de expresiones) escrito en Glifo.
-- `bootstrap/`: scripts de arranque.
-
-Ejecutar el núcleo self-hosted:
+Glifo ya tiene código escrito en Glifo:
 
 ```bash
-./glifo ejecutar src/glifo/nucleo.glf
+./glifo ejecutar src/glifo/glifo.glf
 ```
 
-Esto demuestra la dirección del proyecto: el runtime bootstrap en Python permite ejecutar Glifo, y el compilador/núcleo va migrándose a Glifo.
+- `src/glifo/nucleo.glf`: núcleo (lexer/parser/evaluador de expresiones) en Glifo
+- `src/glifo/glifo.glf`: entrada self-hosted
 
-## Extensión para VS Code / VSCodium / forks
+## Extensión VS Code / VSCodium / forks
 
-La extensión está en `vscode-glifo/` (compatible con VS Code y forks que acepten VSIX).
-
-Incluye:
-- resaltado de sintaxis `.glf` (y `.lum`)
-- snippets
-- comandos **Glifo: Ejecutar archivo** y **Glifo: Verificar archivo**
-
-Instalación rápida (VSIX):
+Carpeta: `vscode-glifo/`
 
 ```bash
 cd vscode-glifo
@@ -108,27 +81,24 @@ npx @vscode/vsce package
 # Extensions -> Install from VSIX...
 ```
 
-Configura `glifo.commandPath` si tu comando no es `glifo` (ej. `python3 /ruta/glifo.py`).
+Ajuste recomendado: `glifo.commandPath` (ej. `python3 /ruta/glifo.py`).
 
-## Estructura
+## Estado y roadmap
 
-- `glifo.py` — runtime bootstrap (intérprete/verificador/CLI)
-- `glifo` — launcher
-- `src/glifo/` — código de Glifo escrito en Glifo (auto-hospedaje)
-- `ejemplos/` — ejemplos `.glf` y `.lum`
-- `std/` — módulos estándar
-- `vscode-glifo/` — extensión VS Code/VSCodium/forks
-- `files/` — material de identidad de IXTELAVAR
+Implementado ahora (bootstrap usable):
+- intérprete real + stdlib básica
+- verificador estático práctico
+- pruebas + REPL + CLI
+- extensión de editor
+- núcleo self-hosted en Glifo
 
-## Roadmap
-
-- [ ] Reescritura completa del compilador en Glifo (self-host total)
-- [ ] LSP/diagnósticos en tiempo real
-- [ ] Genéricos reales y tipos más fuertes
-- [ ] Pattern matching exhaustivo
-- [ ] Paquetes/gestor de dependencias
-- [ ] Backend nativo/WASM (objetivo: integrar con Tlaxtrelom Engine/Rust)
+Siguiente nivel:
+- compilador completo escrito en Glifo
+- LSP y formateador
+- genéricos reales y tipos más fuertes
+- paquetes/gestor de dependencias
+- backend nativo/WASM (integración con Tlaxtrelom Engine)
 
 ## Licencia
 
-MIT (ver `LICENSE`).
+MIT. Ver [`LICENSE`](LICENSE).

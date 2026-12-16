@@ -2903,6 +2903,7 @@ class Verificador:
             'donde':'funcion','seleccionar':'funcion','tomar':'funcion','saltar':'funcion','primero':'funcion','ultimo':'funcion','plano':'funcion','unicos':'funcion','contar':'funcion',
             'afirmar_igual':'funcion','afirmar_verdadero':'funcion','afirmar_falso':'funcion','aleatorio':'funcion','mezclar':'funcion','elegir_al_azar':'funcion',
             'ahora':'funcion','pausa':'funcion','entorno':'funcion','salir':'funcion','es_nulo':'funcion','es_numero':'funcion','es_texto':'funcion','es_lista':'funcion','es_mapa':'funcion',
+            'argumentos':'funcion','__args__':'lista',
             'seguro':'funcion',
             'codigo_de':'funcion','caracter_de':'funcion','es_digito':'funcion','es_letra':'funcion','es_espacio':'funcion','es_alfanumerico':'funcion',
             'contiene_texto':'funcion','empieza_con':'funcion','termina_con':'funcion','recortar':'funcion','minusculas':'funcion','mayusculas':'funcion',
@@ -3211,8 +3212,13 @@ def ejecutar_codigo(codigo: str, nombre: str = '<programa>') -> Any:
             principal = interp.global_env.obtener('principal')
         except Exception:
             principal = None
-        if principal is not None and callable(principal):
-            return interp._llamar(principal, [])
+        if principal is not None and (callable(principal) or isinstance(principal, FuncionGlifo)):
+            args = getattr(interp, '_args_programa', [])
+            try:
+                return interp._llamar(principal, [args])
+            except Exception:
+                # compat: principal() sin argumentos
+                return interp._llamar(principal, [])
         return resultado
     except ErrorGlifo as e:
         if not e.linea:
@@ -3274,6 +3280,7 @@ def uso():
     print("  glifo verificar <archivo.glf>     Verificación estática (nombres + tipos)")
     print("  glifo probar <archivo.glf>        Ejecuta funciones prueba_* / prueba \"...\"")
     print("  glifo repl                        REPL interactivo")
+    print("  glifo nuevo <archivo.glf>         Crea un archivo Glifo base")
     print("  glifo ast <archivo.glf>           Muestra el AST (depuración)")
     print("  glifo tokens <archivo.glf>        Muestra tokens (depuración)")
     print("  glifo compilar <archivo.glf>      Empaqueta a ejecutable Python (bootstrap)")
@@ -3281,11 +3288,35 @@ def uso():
     print("  glifo ayuda                       Muestra esta ayuda")
 
 
-def cmd_ejecutar(ruta: str) -> int:
+def cmd_ejecutar(ruta: str, args_programa: Optional[list[str]] = None) -> int:
     try:
         with open(ruta, 'r', encoding='utf-8') as f:
             codigo = f.read()
-        ejecutar_codigo(codigo, ruta)
+        try:
+            programa = parsear_codigo(codigo)
+        except ErrorGlifo as e:
+            _mostrar_error_con_fuente(codigo, e, ruta)
+            raise
+        interp = Interprete()
+        interp._nombre_fuente = ruta
+        interp._codigo_fuente = codigo
+        interp._args_programa = args_programa or []
+        interp.global_env.definir('__args__', interp._args_programa)
+        interp.global_env.definir('argumentos', lambda: list(interp._args_programa))
+        try:
+            interp.ejecutar(programa)
+            try:
+                principal = interp.global_env.obtener('principal')
+            except Exception:
+                principal = None
+            if principal is not None and (callable(principal) or isinstance(principal, FuncionGlifo)):
+                try:
+                    interp._llamar(principal, [interp._args_programa])
+                except Exception:
+                    interp._llamar(principal, [])
+        except ErrorGlifo as e:
+            _mostrar_error_con_fuente(codigo, e, ruta)
+            raise
         return 0
     except ErrorGlifo:
         return 1
@@ -3410,6 +3441,26 @@ def cmd_verificar(ruta: str) -> int:
         return 1
 
 
+def cmd_nuevo(nombre: str) -> int:
+    if not nombre.endswith('.glf') and not nombre.endswith('.lum'):
+        nombre += '.glf'
+    if os.path.exists(nombre):
+        print(f"Ya existe: {nombre}", file=sys.stderr)
+        return 1
+    plantilla = r'''// {nombre}
+// Creado con Glifo
+
+función principal() {
+    escribir("Hola desde Glifo")
+}
+'''.replace('{nombre}', os.path.basename(nombre))
+    with open(nombre, 'w', encoding='utf-8') as f:
+        f.write(plantilla)
+    print(f"Creado: {nombre}")
+    print(f"Siguiente paso: glifo ejecutar {nombre}")
+    return 0
+
+
 def cmd_repl() -> int:
     print(BANNER)
     interp = Interprete()
@@ -3417,7 +3468,7 @@ def cmd_repl() -> int:
     pendientes = 0
     while True:
         try:
-            prompt = '... ' if pendientes > 0 else 'lum> '
+            prompt = '... ' if pendientes > 0 else 'glifo> '
             linea = input(prompt)
         except EOFError:
             print(); break
@@ -3460,31 +3511,34 @@ def main(argv: list[str]) -> int:
         uso(); return 0
     cmd = argv[1]
     if cmd in ('ejecutar', 'run', 'correr'):
-        if len(argv) < 3: print('Falta el archivo .glf'); return 1
-        return cmd_ejecutar(argv[2])
+        if len(argv) < 3: print('Falta el archivo .glf/.lum'); return 1
+        return cmd_ejecutar(argv[2], argv[3:])
     if cmd in ('compilar', 'build', 'transpilar'):
-        if len(argv) < 3: print('Falta el archivo .glf'); return 1
+        if len(argv) < 3: print('Falta el archivo .glf/.lum'); return 1
         return cmd_compilar(argv[2])
     if cmd in ('probar', 'test', 'pruebas'):
-        if len(argv) < 3: print('Falta el archivo .glf'); return 1
+        if len(argv) < 3: print('Falta el archivo .glf/.lum'); return 1
         return cmd_probar(argv[2])
     if cmd in ('verificar', 'check', 'revisar'):
-        if len(argv) < 3: print('Falta el archivo .glf'); return 1
+        if len(argv) < 3: print('Falta el archivo .glf/.lum'); return 1
         return cmd_verificar(argv[2])
     if cmd in ('ast',):
-        if len(argv) < 3: print('Falta el archivo .glf'); return 1
+        if len(argv) < 3: print('Falta el archivo .glf/.lum'); return 1
         return cmd_ast(argv[2])
     if cmd in ('tokens',):
-        if len(argv) < 3: print('Falta el archivo .glf'); return 1
+        if len(argv) < 3: print('Falta el archivo .glf/.lum'); return 1
         return cmd_tokens(argv[2])
     if cmd in ('repl', 'interactivo', 'consola'):
         return cmd_repl()
     if cmd in ('version', '--version', '-v'):
         print(f'Glifo {VERSION}'); return 0
+    if cmd in ('nuevo', 'new', 'init'):
+        nombre = argv[2] if len(argv) > 2 else 'hola.glf'
+        return cmd_nuevo(nombre)
     if cmd in ('ayuda', '-h', '--help', 'help'):
         uso(); return 0
     if (cmd.endswith('.glf') or cmd.endswith('.lum')) and os.path.exists(cmd):
-        return cmd_ejecutar(cmd)
+        return cmd_ejecutar(cmd, argv[2:])
     uso(); return 1
 
 

@@ -1,0 +1,105 @@
+{
+  "Funcion principal": {
+    "prefix": ["principal", "main"],
+    "body": [
+      "funcion principal() {",
+      "    ${0:imprimir(\"Hola, Glifo\")}",
+      "}"
+    ],
+    "description": "Punto de entrada principal"
+  },
+  "Funcion": {
+    "prefix": ["funcion", "fn"],
+    "body": [
+      "funcion ${1:nombre}(${2:args})${3: -> ${4:tipo}} {",
+      "    ${0}",
+      "}"
+    ],
+    "description": "Declarar una función"
+  },
+  "Si / sino": {
+    "prefix": ["si", "if"],
+    "body": [
+      "si ${1:condicion} {",
+      "    ${2}",
+      "} sino {",
+      "    ${0}",
+      "}"
+    ],
+    "description": "Condicional si/sino"
+  },
+  "Para en": {
+    "prefix": ["para", "for"],
+    "body": [
+      "para ${1:item} en ${2:iterable} {",
+      "    ${0}",
+      "}"
+    ],
+    "description": "Bucle para"
+  },
+  "Mientras": {
+    "prefix": ["mientras", "while"],
+    "body": [
+      "mientras ${1:condicion} {",
+      "    ${0}",
+      "}"
+    ],
+    "description": "Bucle mientras"
+  },
+  "Estructura": {
+    "prefix": ["estructura", "struct"],
+    "body": [
+      "estructura ${1:Nombre} {",
+      "    ${2:campo}: ${3:tipo}",
+      "}",
+      ""
+    ],
+    "description": "Definir una estructura"
+  },
+  "Enum": {
+    "prefix": ["enum"],
+    "body": [
+      "enum ${1:Nombre} {",
+      "    ${2:Variante}",
+      "}"
+    ],
+    "description": "Definir un enum"
+  },
+  "Prueba": {
+    "prefix": ["prueba", "test"],
+    "body": [
+      "prueba \"${1:nombre}\" {",
+      "    ${0:afirmar(verdadero)}",
+      "}"
+    ],
+    "description": "Bloque de prueba"
+  },
+  "Intentar atrapar": {
+    "prefix": ["intentar", "try"],
+    "body": [
+      "intentar {",
+      "    ${1}",
+      "} atrapar ${2:error} {",
+      "    ${0:imprimir(error)}",
+      "}"
+    ],
+    "description": "Manejo de errores"
+  },
+  "Coincide": {
+    "prefix": ["coincide", "match"],
+    "body": [
+      "coincide ${1:valor} {",
+      "    caso ${2:patron} => ${3:resultado}",
+      "    otro => ${0:resultado}",
+      "}"
+    ],
+    "description": "Coincidencia de patrones"
+  },
+  "Imprimir": {
+    "prefix": ["imprimir", "log"],
+    "body": [
+      "imprimir(${0:\"mensaje\"})"
+    ],
+    "description": "Imprimir en consola"
+  }
+}

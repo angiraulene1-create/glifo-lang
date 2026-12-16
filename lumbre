@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec python3 "$DIR/lumbre.py" "$@"
+echo "[aviso] 'lumbre' ahora se llama 'glifo'. Usando glifo..." >&2
+exec python3 "$DIR/glifo.py" "$@"

@@ -1,0 +1,90 @@
+{
+  "name": "glifo-vscode",
+  "displayName": "Glifo Language",
+  "description": "Soporte para Glifo (.glf/.lum): resaltado de sintaxis, snippets y comandos para ejecutar/verificar. Compatible con VS Code, VSCodium y forks. (IXTELAVAR / Zavrex Tonal)",
+  "version": "0.2.0",
+  "publisher": "lumbre-lang",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "glifo",
+    "glf",
+    "lum",
+    "lumbre",
+    "spanish",
+    "lenguaje",
+    "ixtelavar",
+    "zavrex"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:glifo",
+    "onCommand:glifo.runFile",
+    "onCommand:glifo.verifyFile"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "glifo",
+        "aliases": [
+          "Glifo",
+          "glifo",
+          "Lumbre",
+          "lumbre"
+        ],
+        "extensions": [
+          ".glf",
+          ".lum"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "glifo",
+        "scopeName": "source.glifo",
+        "path": "./syntaxes/glifo.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "glifo",
+        "path": "./snippets/glifo.code-snippets"
+      }
+    ],
+    "commands": [
+      {
+        "command": "glifo.runFile",
+        "title": "Glifo: Ejecutar archivo"
+      },
+      {
+        "command": "glifo.verifyFile",
+        "title": "Glifo: Verificar archivo"
+      }
+    ],
+    "configuration": {
+      "title": "Glifo",
+      "properties": {
+        "glifo.commandPath": {
+          "type": "string",
+          "default": "glifo",
+          "description": "Ruta al comando de Glifo (ej: glifo, ./glifo, o python3 /ruta/glifo.py)."
+        }
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/angiraulene1-create/glifo-lang.git"
+  },
+  "bugs": {
+    "url": "https://github.com/angiraulene1-create/glifo-lang/issues"
+  },
+  "homepage": "https://github.com/angiraulene1-create/glifo-lang"
+}

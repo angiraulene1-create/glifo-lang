@@ -1,119 +1,133 @@
-# Lumbre
+# Glifo
 
-**Lumbre** es un lenguaje de programación en **español** (archivos `.lum`), inspirado por Go, Rust, C/C++, C#, Java, JavaScript/TypeScript, Python, Lua, Zig, PHP, SQL, HTML/CSS/JSON (estilo declarativo) y WGSL/GLSL.
+**Glifo** es un lenguaje de programación en **español** (archivos `.glf`, compatible con `.lum`) creado para **IXTELAVAR S.A.S.** dentro de la rama **Zavrex Tonal**, como lenguaje de scripts con vocación de integrarse al ecosistema de **Tlaxtrelom Engine**.
 
-> Estado: **experimental (v0.5.0)**. Tiene intérprete real, REPL, pruebas y verificador estático básico. No es todavía un toolchain nativo/WASM de producción.
+> Estado: **experimental (v0.6.0, bootstrap)**. Tiene intérprete real, REPL, pruebas, verificador estático básico y un núcleo escrito en Glifo (`src/glifo/nucleo.glf`). El runtime actual está en Python como etapa de bootstrap (como hacen muchos lenguajes en su nacimiento).
+
+## Por qué “Glifo”
+
+- Es una palabra española, corta y fácil de teclear.
+- Conecta con la identidad mesoamericana/mexicana.
+- Representa la idea central: el código como escritura.
 
 ## Qué trae
 
-- Sintaxis y palabras clave en español (`si`, `mientras`, `para`, `funcion`, `estructura`, etc.)
-- Intérprete propio (lexer + parser + AST + evaluador) en `lumbre.py`
-- Tipado opcional + verificación estática (`lumbre verificar`) y alias de tipos (`tipo Entero = entero`)
+- Sintaxis en español, con soporte de **acentos y ñ** (`función/funcion`, `según/segun`, etc.)
+- Intérprete propio (lexer + parser + AST + evaluador)
+- Tipado opcional + verificación estática (`glifo verificar`)
+- Alias de tipos (`tipo Entero = entero`)
 - Errores con ubicación `archivo:línea:columna`
 - Funciones, lambdas (`fn(x) => x * 2`), closures, recursión
 - Estructuras + métodos, enums
-- `resultado` tipo `Bien/Error`, `segun/coincide`, operador `?` (propagación), `seguro`
+- `Bien/Error`, `segun/coincide`, operador `?`, `seguro`
 - Listas/mapas, slices, comprehensions, pipe (`|>`)
 - `intentar/atrapar/finalmente`, `asincrono/esperar/lanzar` (básico)
-- Módulos `.lum` locales (`importar ...`)
-- REPL, `probar`, `ast`, `tokens`
-
-## Instalación / ejecución rápida
-
-Requiere **Python 3**.
-
-```bash
-# ejecutar
-python3 lumbre.py ejecutar ejemplos/hola.lum
-
-# o con el launcher
-./lumbre ejecutar ejemplos/hola.lum
-```
-
-## Comandos CLI
-
-```bash
-lumbre ejecutar <archivo.lum> [args...]   # Ejecuta un programa
-lumbre verificar <archivo.lum>            # Verificación estática (nombres + tipos)
-lumbre probar <archivo.lum>               # Ejecuta prueba_* / prueba "..."
-lumbre repl                               # Consola interactiva
-lumbre ast <archivo.lum>                  # Muestra AST
-lumbre tokens <archivo.lum>               # Muestra tokens
-lumbre compilar <archivo.lum>             # Empaqueta a .py ejecutable (requiere lumbre.py)
-```
+- Módulos `.glf`/`.lum`
+- REPL, pruebas, AST/tokens
+- Extensión para VS Code / VSCodium / forks
 
 ## Ejemplo
 
-```lumbre
-funcion dividir(a: entero, b: entero) -> resultado<decimal, texto> {
-    si b == 0 { devuelve Error("división por cero") }
-    devuelve Bien(a / b)
+```glifo
+función saludar(nombre: texto) -> texto {
+    devuelve "¡Hola, {nombre}!"
 }
 
-funcion calcular(x: entero, y: entero) -> resultado<decimal, texto> {
-    variable r = dividir(x, y)?   // propaga Error
-    devuelve Bien(r + 10)
-}
+estructura Proyecto {
+    nombre: texto
+    version: texto
+    activo: logico = verdadero
 
-funcion principal() {
-    segun calcular(20, 4) {
-        caso Bien(v) => imprimir("ok: {v}")
-        caso Error(e) => imprimir("error: {e}")
+    función etiqueta() -> texto {
+        devuelve "{yo.nombre} v{yo.version}"
     }
+}
 
-    imprimir([x * x para x en 1..=6 si x % 2 == 0])
-    imprimir(10 |> fn(x) => x * 2)
+función principal() {
+    variable p = Proyecto(nombre="Glifo", version="0.6.0")
+    escribir(saludar("IXTELAVAR"))
+    escribir(p.etiqueta())
+
+    variable pares = [n para n en 1..=10 si n % 2 == 0]
+    escribir("Pares: {pares}")
 }
 ```
 
-## Verificación de tipos (opcional)
+## Uso
+
+Requiere **Python 3** (bootstrap).
 
 ```bash
-./lumbre verificar ejemplos/tipos.lum      # OK
-./lumbre verificar ejemplos/tipos_mal.lum  # detecta errores
+./glifo ejecutar ejemplos/hola.glf
+./glifo verificar ejemplos/tipos.glf
+./glifo probar ejemplos/prueba.lum
+./glifo repl
 ```
 
-El verificador detecta, entre otras cosas:
-- variables/funciones no definidas
-- asignaciones y retornos con tipos incompatibles
-- reasignación de `constante`
-- campos inválidos en structs
+Comandos:
+
+```bash
+glifo ejecutar <archivo.glf>    # Ejecuta (.glf o .lum)
+glifo verificar <archivo.glf>   # Verificación estática (nombres + tipos)
+glifo probar <archivo.glf>      # Ejecuta prueba_* / prueba "..."
+glifo repl                      # Consola interactiva
+glifo ast <archivo.glf>         # AST
+glifo tokens <archivo.glf>      # Tokens
+glifo compilar <archivo.glf>    # Empaqueta ejecutable Python (bootstrap)
+```
+
+## Auto-hospedaje (bootstrap)
+
+Glifo ya incluye código escrito en Glifo:
+
+- `src/glifo/nucleo.glf`: núcleo experimental (lexer/parser/evaluador de expresiones) escrito en Glifo.
+- `bootstrap/`: scripts de arranque.
+
+Ejecutar el núcleo self-hosted:
+
+```bash
+./glifo ejecutar src/glifo/nucleo.glf
+```
+
+Esto demuestra la dirección del proyecto: el runtime bootstrap en Python permite ejecutar Glifo, y el compilador/núcleo va migrándose a Glifo.
 
 ## Extensión para VS Code / VSCodium / forks
 
-En `vscode-lumbre/` hay una extensión con:
-- resaltado de sintaxis `.lum`
-- snippets
-- comandos **Lumbre: Ejecutar archivo** y **Lumbre: Verificar archivo**
+La extensión está en `vscode-glifo/` (compatible con VS Code y forks que acepten VSIX).
 
-### Instalar en desarrollo
-- Abre la carpeta `vscode-lumbre/` en VS Code/VSCodium y presiona `F5` (Extension Development Host), o
-- Empaqueta e instala el `.vsix`:
+Incluye:
+- resaltado de sintaxis `.glf` (y `.lum`)
+- snippets
+- comandos **Glifo: Ejecutar archivo** y **Glifo: Verificar archivo**
+
+Instalación rápida (VSIX):
 
 ```bash
-cd vscode-lumbre
+cd vscode-glifo
 npx @vscode/vsce package
-# luego: Extensions -> Install from VSIX...
+# Extensions -> Install from VSIX...
 ```
 
-> Configura `lumbre.commandPath` si tu comando no es `lumbre` (por ejemplo `python3 /ruta/lumbre.py`).
+Configura `glifo.commandPath` si tu comando no es `glifo` (ej. `python3 /ruta/glifo.py`).
 
-## Estructura del proyecto
+## Estructura
 
-- `lumbre.py` — intérprete/verificador/CLI
-- `lumbre` — launcher
-- `ejemplos/` — programas `.lum`
-- `std/` — módulos estándar de ejemplo
-- `vscode-lumbre/` — extensión para VS Code/VSCodium/forks
-- `ESPECIFICACION.md` — especificación del lenguaje
+- `glifo.py` — runtime bootstrap (intérprete/verificador/CLI)
+- `glifo` — launcher
+- `src/glifo/` — código de Glifo escrito en Glifo (auto-hospedaje)
+- `ejemplos/` — ejemplos `.glf` y `.lum`
+- `std/` — módulos estándar
+- `vscode-glifo/` — extensión VS Code/VSCodium/forks
+- `files/` — material de identidad de IXTELAVAR
 
-## Roadmap (próximos pasos)
+## Roadmap
 
-- [ ] Genéricos reales (`lista<T>`, `resultado<T,E>`) e inferencia más profunda
-- [ ] Pattern matching exhaustivo/destructuración completa
-- [ ] Módulos/paquetes y stdlib más amplia
-- [ ] Backend nativo/WASM
-- [ ] Formateador/LSP
+- [ ] Reescritura completa del compilador en Glifo (self-host total)
+- [ ] LSP/diagnósticos en tiempo real
+- [ ] Genéricos reales y tipos más fuertes
+- [ ] Pattern matching exhaustivo
+- [ ] Paquetes/gestor de dependencias
+- [ ] Backend nativo/WASM (objetivo: integrar con Tlaxtrelom Engine/Rust)
 
 ## Licencia
 

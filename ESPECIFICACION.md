@@ -1,6 +1,6 @@
-# Especificación de Lumbre (v0.1)
+# Especificación de Glifo (v0.1)
 
-Lumbre es un lenguaje multiparadigma, en español, con tipado estático e inferencia, seguro por defecto y orientado a ser legible (Python), robusto (Rust), concurrente (Go) y de bajo nivel cuando se necesita (C/Zig).
+Glifo es un lenguaje multiparadigma, en español, con tipado estático e inferencia, seguro por defecto y orientado a ser legible (Python), robusto (Rust), concurrente (Go) y de bajo nivel cuando se necesita (C/Zig).
 
 ## 1. Principios
 
@@ -65,7 +65,7 @@ Lumbre es un lenguaje multiparadigma, en español, con tipado estático e infere
 
 ## 5. Variables y funciones
 
-```lumbre
+```glifo
 constante PI: decimal = 3.14159
 variable nombre = "Ana"        // inmutable por defecto
 mutable contador: entero = 0
@@ -81,7 +81,7 @@ funcion sumar(a: entero, b: entero) -> entero {
 
 ## 6. Estructuras, enumeraciones y rasgos
 
-```lumbre
+```glifo
 estructura Punto { x: decimal; y: decimal }
 
 enumeracion OpcionColor {
@@ -97,7 +97,7 @@ rasgo Mostrable {
 
 ## 7. Control de flujo
 
-```lumbre
+```glifo
 si edad >= 18 { imprimir("adulto") } sino { imprimir("menor") }
 
 mientras contador < 10 { contador = contador + 1 }
@@ -108,7 +108,7 @@ para i en 0..=10 { imprimir(i) }     // 0 a 10
 
 ## 8. Coincidencia de patrones
 
-```lumbre
+```glifo
 coincide valor {
     caso 0 => imprimir("cero")
     caso n => imprimir("otro: {n}")
@@ -117,7 +117,7 @@ coincide valor {
 
 ## 9. Errores
 
-```lumbre
+```glifo
 funcion abrir(ruta: texto) -> resultado<texto, texto> {
     si ruta == "" { devuelve Error("ruta vacía") }
     devuelve Bien("ok")
@@ -128,7 +128,7 @@ funcion abrir(ruta: texto) -> resultado<texto, texto> {
 
 ## 10. Concurrencia
 
-```lumbre
+```glifo
 variable c = nuevo canal<entero>(1)
 lanzar trabajador(c)
 c <- 42
@@ -140,7 +140,7 @@ variable v = <-c
 
 ## 11. Módulos
 
-```lumbre
+```glifo
 modulo mi_app::utiles
 importar std::http
 importar std::json como json
@@ -149,7 +149,7 @@ desde std::mat importar seno, coseno
 
 ## 12. Modo sistema y comptime
 
-```lumbre
+```glifo
 comptime constante TABLA = [1, 2, 3]
 
 sistema funcion reservar(n: entero, a: Asignador) -> puntero<byte> {
@@ -159,7 +159,7 @@ sistema funcion reservar(n: entero, a: Asignador) -> puntero<byte> {
 
 ## 13. Declarativo: vista, estilo, consulta, sombreador
 
-```lumbre
+```glifo
 vista Saludo(nombre: texto) {
     <texto>"Hola, {nombre}"</texto>
 }
@@ -182,7 +182,7 @@ sombreador frag(c: vec4) -> vec4 {
 
 ## 14. Interop C
 
-```lumbre
+```glifo
 externo "C" {
     funcion puts(s: puntero<byte>) -> entero
 }
@@ -231,15 +231,15 @@ tipo          = ident, [ "<", tipo, { ",", tipo }, ">" ], { "|" , tipo } ;
 ## 15. Herramientas previstas
 
 ```bash
-lumbre iniciar <proyecto>
-lumbre ejecutar archivo.lum
-lumbre compilar
-lumbre prueba
-lumbre formato .
-lumbre paquete publicar
+glifo iniciar <proyecto>
+glifo ejecutar archivo.glf
+glifo compilar
+glifo prueba
+glifo formato .
+glifo paquete publicar
 ```
 
 ## 16. Estado de esta entrega
 
-- Esta carpeta incluye un **prototipo** (`lumbre.py`) que transpila un subconjunto útil de Lumbre a Python para poder ejecutar ejemplos reales hoy.
+- Esta carpeta incluye un **prototipo** (`glifo.py`) que transpila un subconjunto útil de Glifo a Python para poder ejecutar ejemplos reales hoy.
 - La especificación anterior define el lenguaje completo objetivo; el prototipo implementa el subconjunto descrito en el README.

@@ -76,7 +76,6 @@ funcion palabras_clave() {
         'no': 'NO',
         'es': 'ES',
         'estructura': 'ESTRUCTURA',
-        'kind': 'ESTRUCTURA',
         'enum': 'ENUMERACION',
         'enumeracion': 'ENUMERACION',
         'rasgo': 'RASGO',
@@ -340,6 +339,7 @@ funcion lexear(codigo: texto) {
             osi t2 == '/=' { clase2 = 'DIV_IGUAL' }
             osi t2 == '%=' { clase2 = 'MOD_IGUAL' }
             osi t2 == '|>' { clase2 = 'PIPE_ARROW' }
+            osi t2 == '**' { clase2 = 'POTENCIA' }
             si clase2 != '' {
                 tokens.agregar(token(clase2, t2, linea0, col0))
                 i = i + 2; col = col + 2; continuar

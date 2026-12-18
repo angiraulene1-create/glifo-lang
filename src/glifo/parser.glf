@@ -719,8 +719,6 @@ funcion parsear_primario(p) {
         variable cuerpo_b = parsear_bloque(p)
         devuelve { 'kind': 'Lambda', 'params': params_fn, 'cuerpo': cuerpo_b }
     }
-    si p_es(p, 'IDENT') { variable t = p_avanzar(p); devuelve { 'kind': 'Ident', 'nombre': t.valor } }
-    si p_es(p, 'ESPERAR') { p_avanzar(p); devuelve { 'kind': 'Esperar', 'expr': parsear_unario(p) } }
     si p_es(p, 'IDENT') y texto_de(p_actual(p).valor) == 'seguro' {
         p_avanzar(p)
         si p_es(p, 'LLAVE_IZQ') {
@@ -731,6 +729,7 @@ funcion parsear_primario(p) {
         variable e = parsear_unario(p)
         devuelve { 'kind': 'Llamada', 'callee': { 'kind': 'Ident', 'nombre': 'seguro' }, 'args': [e], 'nombrados': [] }
     }
+    si p_es(p, 'ESPERAR') { p_avanzar(p); devuelve { 'kind': 'Esperar', 'expr': parsear_unario(p) } }
     si p_es_nombre(p) { variable t = p_avanzar(p); devuelve { 'kind': 'Ident', 'nombre': t.valor } }
 
     si p_coincidir(p, 'PAREN_IZQ') {

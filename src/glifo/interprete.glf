@@ -52,6 +52,17 @@ funcion formatear_valor(v) {
     devuelve texto_de(v)
 }
 
+funcion es_tupla_o_lista(v) {
+    si es_lista(v) { devuelve verdadero }
+    si tipo_de(v) == 'tuple' { devuelve verdadero }
+    devuelve falso
+}
+
+funcion mk_bien(v) { devuelve { '__resultado__': 'Bien', 'valor': v } }
+funcion mk_error(e) { devuelve { '__resultado__': 'Error', 'valor': e } }
+funcion es_resultado(v) { devuelve es_mapa(v) y contiene(v, '__resultado__') }
+funcion es_lambda_val(v) { devuelve es_mapa(v) y contiene(v, '__lambda__') }
+
 funcion es_verdad(v) {
     si v == nulo { devuelve falso }
     si v == falso { devuelve falso }
@@ -166,6 +177,52 @@ funcion eval_programa(it, nodo) {
     devuelve resultado
 }
 
+funcion eval_sent_o_bloque(it, nodo, env) {
+    si es_mapa(nodo) y contiene(nodo, 'kind') y nodo['kind'] == 'Bloque' {
+        devuelve eval_bloque(it, nodo, env)
+    }
+    devuelve eval_sent(it, nodo, env)
+}
+
+funcion empatar_patron(it, patron, sujeto, env) {
+    # patron literal
+    si es_mapa(patron) y contiene(patron, 'kind') {
+        si patron['kind'] == 'Literal' {
+            si sujeto == patron['valor'] { devuelve { 'ok': verdadero, 'binds': {} } }
+            devuelve { 'ok': falso, 'binds': {} }
+        }
+        si patron['kind'] == 'Ident' {
+            variable nombre = texto_de(patron['nombre'])
+            si nombre == '_' { devuelve { 'ok': verdadero, 'binds': {} } }
+            # si coincide con nombre de variante/constructor conocido
+            devuelve { 'ok': verdadero, 'binds': { nombre: sujeto } }
+        }
+        si patron['kind'] == 'Llamada' y es_mapa(patron['callee']) y patron['callee']['kind'] == 'Ident' {
+            variable pname = texto_de(patron['callee']['nombre'])
+            # Bien(v) / Error(e)
+            si es_resultado(sujeto) y sujeto['__resultado__'] == pname {
+                mutable binds = {}
+                si longitud(patron['args']) > 0 {
+                    variable argp = patron['args'][0]
+                    si es_mapa(argp) y argp['kind'] == 'Ident' {
+                        binds[texto_de(argp['nombre'])] = sujeto['valor']
+                    }
+                }
+                devuelve { 'ok': verdadero, 'binds': binds }
+            }
+            # variantes enum como Nombre(v) no soportado completo; nombre simple
+            si es_mapa(sujeto) y contiene(sujeto, '__variante__') y texto_de(sujeto['__variante__']) == pname {
+                devuelve { 'ok': verdadero, 'binds': {} }
+            }
+            devuelve { 'ok': falso, 'binds': {} }
+        }
+    }
+    # fallback igualdad
+    variable pv = eval_expr(it, patron, env)
+    si pv == sujeto { devuelve { 'ok': verdadero, 'binds': {} } }
+    devuelve { 'ok': falso, 'binds': {} }
+}
+
 funcion eval_bloque(it, nodo, env) {
     mutable res = nulo
     para s en nodo['cuerpo'] {
@@ -274,14 +331,14 @@ funcion eval_sent(it, nodo, env) {
         variable iterable = eval_expr(it, nodo['iterable'], env)
         mutable res = nulo
         variable nombre = texto_de(nodo['nombre'])
-        mutable nombre2 = nulo
+        mutable nombre2 = ''
         si nodo['nombre2'] != nulo { nombre2 = texto_de(nodo['nombre2']) }
 
         // iteración sobre mapa: claves o pares clave/valor
         si es_mapa(iterable) y (no contiene(iterable, 'kind')) {
             para clave en claves(iterable) {
                 variable local = ent_nuevo(env)
-                si nombre2 == nulo {
+                si nombre2 == '' {
                     ent_def(local, nombre, clave)
                 } sino {
                     ent_def(local, nombre, clave)
@@ -299,11 +356,11 @@ funcion eval_sent(it, nodo, env) {
 
         para item en iterable {
             variable local = ent_nuevo(env)
-            si nombre2 == nulo {
+            si nombre2 == '' {
                 ent_def(local, nombre, item)
             } sino {
                 // par clave/valor o indice/valor
-                si es_lista(item) y longitud(item) >= 2 {
+                si es_tupla_o_lista(item) y longitud(item) >= 2 {
                     ent_def(local, nombre, item[0])
                     ent_def(local, nombre2, item[1])
                 } sino {
@@ -331,8 +388,13 @@ funcion eval_sent(it, nodo, env) {
     si k == 'Continuar' { devuelve { '__control__': 'continuar' } }
 
     si k == 'Importar' {
-        // import básico: ejecutar archivo y registrar funciones/structs en global
-        variable ruta = texto_de(nodo['ruta'])
+        variable ruta = resolver_ruta_import(texto_de(nodo['ruta']))
+        si no existe_archivo(ruta) {
+            // módulo no disponible en modo self-host (ej. std.json) -> stub vacío
+            si nodo['alias'] != nulo { ent_def(env, texto_de(nodo['alias']), {}) }
+            escribir('WARN: import no resuelto en intérprete self-host: ' + texto_de(nodo['ruta']))
+            devuelve nulo
+        }
         variable sub = evaluar_archivo(it, ruta)
         si nodo['alias'] != nulo {
             ent_def(env, texto_de(nodo['alias']), sub)
@@ -374,6 +436,60 @@ funcion eval_sent(it, nodo, env) {
     si k == 'Obtener' o k == 'Indice' o k == 'Llamada' o k == 'Bin' o k == 'Unario' o k == 'Literal' o k == 'Ident' o k == 'Lista' o k == 'Mapa' o k == 'CadenaInterp' o k == 'Rango' o k == 'Slice' {
         devuelve eval_expr(it, nodo, env)
     }
+    si k == 'Segun' o k == 'Coincide' {
+        variable sujeto = eval_expr(it, nodo['expr'], env)
+        para caso_n en nodo['casos'] {
+            variable resm = empatar_patron(it, caso_n['patron'], sujeto, env)
+            si resm['ok'] {
+                variable local = ent_nuevo(env)
+                para kv en claves(resm['binds']) {
+                    ent_def(local, kv, resm['binds'][kv])
+                }
+                si caso_n['guardia'] != nulo {
+                    si no es_verdad(eval_expr(it, caso_n['guardia'], local)) { continuar }
+                }
+                devuelve eval_sent_o_bloque(it, caso_n['cuerpo'], local)
+            }
+        }
+        si nodo['defecto'] != nulo {
+            devuelve eval_sent_o_bloque(it, nodo['defecto'], ent_nuevo(env))
+        }
+        devuelve nulo
+    }
+
+    si k == 'Intentar' {
+        intentar {
+            devuelve eval_bloque(it, nodo['cuerpo'], ent_nuevo(env))
+        } atrapar e {
+            si nodo['atrapar'] != nulo {
+                variable local = ent_nuevo(env)
+                ent_def(local, texto_de(nodo['error_nombre']), texto_de(e))
+                devuelve eval_bloque(it, nodo['atrapar'], local)
+            }
+            devuelve nulo
+        } finalmente {
+            si nodo['finalmente'] != nulo {
+                eval_bloque(it, nodo['finalmente'], ent_nuevo(env))
+            }
+        }
+    }
+
+    si k == 'Lanzar' {
+        variable v = eval_expr(it, nodo['expr'], env)
+        lanzar texto_de(v)
+    }
+
+    si k == 'Prueba' {
+        intentar {
+            eval_bloque(it, nodo['cuerpo'], ent_nuevo(env))
+            escribir('  [OK] ' + texto_de(nodo['nombre']))
+            devuelve { '__test__': verdadero, 'ok': verdadero }
+        } atrapar e {
+            escribir('  [FALLO] ' + texto_de(nodo['nombre']) + ': ' + texto_de(e))
+            devuelve { '__test__': verdadero, 'ok': falso }
+        }
+    }
+
     escribir('WARN stmt no soportado en intérprete self-host: ' + texto_de(k))
     devuelve nulo
 }
@@ -399,6 +515,36 @@ funcion instanciar_struct(it, nombre, args, nombrados, env) {
         inst[texto_de(narg['nombre'])] = eval_expr(it, narg['valor'], env)
     }
     devuelve inst
+}
+
+funcion llamar_lambda(it, lam, args, nombrados, env) {
+    variable local = ent_nuevo(lam['__env__'])
+    variable params = lam['params']
+    mutable i = 0
+    mientras i < longitud(params) {
+        variable p = params[i]
+        mutable val = nulo
+        si i < longitud(args) { val = args[i] }
+        sino {
+            mutable j = 0
+            mutable encontrado = falso
+            mientras j < longitud(nombrados) {
+                si texto_de(nombrados[j]['nombre']) == texto_de(p['nombre']) {
+                    val = eval_expr(it, nombrados[j]['valor'], env)
+                    encontrado = verdadero
+                }
+                j = j + 1
+            }
+            si no encontrado y contiene(p, 'defecto') y p['defecto'] != nulo { val = eval_expr(it, p['defecto'], local) }
+        }
+        ent_def(local, texto_de(p['nombre']), val)
+        i = i + 1
+    }
+    variable res = eval_bloque(it, lam['cuerpo'], local)
+    si es_mapa(res) y contiene(res, '__control__') y res['__control__'] == 'retorno' {
+        devuelve res['valor']
+    }
+    devuelve res
 }
 
 funcion llamar_funcion_nodo(it, fnodo, args, nombrados, env, self_obj) {
@@ -479,6 +625,13 @@ funcion llamar_host(f, args) {
     lanzar 'Demasiados argumentos para llamada host (max 6 en intérprete bootstrap)'
 }
 
+funcion llamar_valor_simple(it, f, args, env) {
+    si es_lambda_val(f) { devuelve llamar_lambda(it, f, args, [], env) }
+    si tipo_de(f) == 'funcion' o tipo_de(f) == 'function' { devuelve llamar_host(f, args) }
+    si es_texto(f) y contiene(it['funcs'], f) { devuelve llamar_funcion(it, f, args, env) }
+    lanzar 'Valor no es llamable'
+}
+
 funcion eval_expr(it, nodo, env) {
     si nodo == nulo { devuelve nulo }
     si no es_mapa(nodo) { devuelve nodo }
@@ -552,11 +705,26 @@ funcion eval_expr(it, nodo, env) {
     }
 
     si k == 'Llamada' {
-        variable args = []
-        para a en nodo['args'] { args.agregar(eval_expr(it, a, env)) }
+        variable callee = nodo['callee']
         variable nombrados = []
         si contiene(nodo, 'nombrados') y nodo['nombrados'] != nulo { nombrados = nodo['nombrados'] }
-        variable callee = nodo['callee']
+
+        # seguro(...) debe evaluar perezosamente y capturar errores
+        si es_mapa(callee) y contiene(callee, 'kind') y callee['kind'] == 'Ident' y texto_de(callee['nombre']) == 'seguro' {
+            si longitud(nodo['args']) < 1 { devuelve mk_error('seguro requiere argumento') }
+            intentar {
+                variable arg0 = nodo['args'][0]
+                si es_mapa(arg0) y contiene(arg0, 'kind') y arg0['kind'] == 'Lambda' {
+                    devuelve mk_bien(llamar_lambda(it, eval_expr(it, arg0, env), [], [], env))
+                }
+                devuelve mk_bien(eval_expr(it, arg0, env))
+            } atrapar e {
+                devuelve mk_error(texto_de(e))
+            }
+        }
+
+        variable args = []
+        para a en nodo['args'] { args.agregar(eval_expr(it, a, env)) }
 
         // metodo: obj.metodo(...)
         si es_mapa(callee) y contiene(callee, 'kind') y callee['kind'] == 'Obtener' {
@@ -624,6 +792,67 @@ funcion eval_expr(it, nodo, env) {
                     devuelve out
                 }
             }
+            si nombre == 'Bien' {
+                variable v = nulo
+                si longitud(args) > 0 { v = args[0] }
+                devuelve mk_bien(v)
+            }
+            si nombre == 'Error' {
+                variable v = nulo
+                si longitud(args) > 0 { v = args[0] }
+                devuelve mk_error(v)
+            }
+
+            si nombre == 'mapear' {
+                # mapear(fn, lista)
+                si longitud(args) == 2 {
+                    variable f = args[0]
+                    variable sec = args[1]
+                    variable out = []
+                    para item en sec { out.agregar(llamar_valor_simple(it, f, [item], env)) }
+                    devuelve out
+                }
+            }
+            si nombre == 'filtrar' {
+                si longitud(args) == 2 {
+                    variable f = args[0]
+                    variable sec = args[1]
+                    variable out = []
+                    para item en sec {
+                        si es_verdad(llamar_valor_simple(it, f, [item], env)) { out.agregar(item) }
+                    }
+                    devuelve out
+                }
+            }
+            si nombre == 'reducir' {
+                si longitud(args) == 3 {
+                    variable f = args[0]
+                    mutable acc = args[1]
+                    variable sec = args[2]
+                    para item en sec { acc = llamar_valor_simple(it, f, [acc, item], env) }
+                    devuelve acc
+                }
+            }
+            si nombre == 'para_cada' {
+                si longitud(args) == 2 {
+                    variable f = args[0]
+                    variable sec = args[1]
+                    para item en sec { llamar_valor_simple(it, f, [item], env) }
+                    devuelve nulo
+                }
+            }
+            si nombre == 'afirmar_igual' {
+                si longitud(args) >= 2 y args[0] != args[1] { lanzar 'Afirmación fallida: ' + texto_de(args[0]) + ' != ' + texto_de(args[1]) }
+                devuelve verdadero
+            }
+            si nombre == 'afirmar_verdadero' {
+                si longitud(args) < 1 o no es_verdad(args[0]) { lanzar 'Afirmación fallida: esperado verdadero' }
+                devuelve verdadero
+            }
+            si nombre == 'afirmar_falso' {
+                si longitud(args) < 1 o es_verdad(args[0]) { lanzar 'Afirmación fallida: esperado falso' }
+                devuelve verdadero
+            }
             si contiene(it['structs'], nombre) {
                 devuelve instanciar_struct(it, nombre, args, nombrados, env)
             }
@@ -641,6 +870,9 @@ funcion eval_expr(it, nodo, env) {
         // callee evaluado
         variable fv = eval_expr(it, callee, env)
         si tipo_de(fv) == 'funcion' o tipo_de(fv) == 'function' { devuelve llamar_host(fv, args) }
+        si es_mapa(fv) y contiene(fv, '__lambda__') {
+            devuelve llamar_lambda(it, fv, args, nombrados, env)
+        }
         si es_texto(fv) y contiene(it['funcs'], fv) { devuelve llamar_funcion(it, fv, args, env) }
         lanzar 'No se pudo llamar callee'
     }
@@ -739,10 +971,40 @@ funcion eval_expr(it, nodo, env) {
         devuelve hacer_rango(ini, fin, nodo['inclusivo'])
     }
 
+    si k == 'Lambda' {
+        # devolver callable host-envuelto como mapa funcion
+        devuelve { '__lambda__': verdadero, 'params': nodo['params'], 'cuerpo': nodo['cuerpo'], '__env__': env }
+    }
+
+    si k == 'Propagar' {
+        variable v = eval_expr(it, nodo['expr'], env)
+        si es_mapa(v) y contiene(v, '__resultado__') {
+            si texto_de(v['__resultado__']) == 'Error' {
+                devuelve { '__control__': 'retorno', 'valor': v }
+            }
+            devuelve v['valor']
+        }
+        devuelve v
+    }
+
     si k == 'Agrupar' { devuelve eval_expr(it, nodo['expr'], env) }
 
     escribir('WARN expr no soportada: ' + texto_de(k))
     devuelve nulo
+}
+
+funcion resolver_ruta_import(ruta) {
+    variable original = texto_de(ruta)
+    mutable r = texto_de(ruta)
+    si existe_archivo(r) { devuelve r }
+    // std.matematica -> std/matematica.glf
+    si contiene_texto(r, '.') y no contiene_texto(r, '/') {
+        r = reemplazar(r, '.', '/')
+    }
+    si existe_archivo(r) { devuelve r }
+    si existe_archivo(r + '.glf') { devuelve r + '.glf' }
+    // módulo std no implementado en .glf: dejar que el caller decida (saltear)
+    devuelve original
 }
 
 funcion parsear_expr_texto(texto_expr) {

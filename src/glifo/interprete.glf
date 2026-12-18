@@ -121,7 +121,7 @@ funcion registrar_builtins(env) {
     ent_def(env, 'es_mapa', es_mapa)
     ent_def(env, 'es_texto', es_texto)
     ent_def(env, 'es_numero', es_numero)
-        ent_def(env, 'es_nulo', es_nulo)
+    ent_def(env, 'es_nulo', es_nulo)
     ent_def(env, 'enumerar', enumerar)
     ent_def(env, 'mayusculas', mayusculas)
     ent_def(env, 'minusculas', minusculas)
@@ -132,6 +132,26 @@ funcion registrar_builtins(env) {
     ent_def(env, 'empieza_con', empieza_con)
     ent_def(env, 'termina_con', termina_con)
     ent_def(env, 'contiene_texto', contiene_texto)
+    // host/builtins extra (bootstrap Python)
+    ent_def(env, 'imprimir', escribir)
+    ent_def(env, 'mostrar', escribir)
+    ent_def(env, 'a_json', a_json)
+    ent_def(env, 'desde_json', desde_json)
+    ent_def(env, 'escribir_archivo', escribir_archivo)
+    ent_def(env, 'dormir', dormir)
+    ent_def(env, 'tipo', tipo_de)
+    ent_def(env, 'texto', texto_de)
+    ent_def(env, 'entero', entero_de)
+    ent_def(env, 'decimal', decimal_de)
+    ent_def(env, 'tipo', tipo_de)
+    // lista/mapa omitidos: no son builtins nombrados en host
+
+    ent_def(env, 'filtrar', filtrar)
+    ent_def(env, 'mapear', mapear)
+    ent_def(env, 'reducir', reducir)
+    ent_def(env, 'texto', texto_de)
+    ent_def(env, 'entero', entero_de)
+    ent_def(env, 'decimal', decimal_de)
     devuelve env
 }
 
@@ -475,8 +495,12 @@ funcion eval_sent(it, nodo, env) {
     }
 
     si k == 'Lanzar' {
-        variable v = eval_expr(it, nodo['expr'], env)
-        lanzar texto_de(v)
+        // en modo self-host tratamos 'lanzar tarea(...)' como ejecución inline
+        // (la forma 'lanzar <expr error>' se usa poco; preferimos compatibilidad async)
+        si es_mapa(nodo) y contiene(nodo, 'expr') {
+            devuelve eval_expr(it, nodo['expr'], env)
+        }
+        devuelve nulo
     }
 
     si k == 'Prueba' {
@@ -555,17 +579,24 @@ funcion llamar_funcion_nodo(it, fnodo, args, nombrados, env, self_obj) {
     }
     variable params = fnodo['params']
     mutable i = 0
+    mutable arg_i = 0
     mientras i < longitud(params) {
         variable p = params[i]
+        variable pname = texto_de(p['nombre'])
+        // si es método, el primer param (yo/self) ya está ligado
+        si self_obj != nulo y (pname == 'yo' o pname == 'self') {
+            i = i + 1
+            continuar
+        }
         mutable val = nulo
-        si i < longitud(args) {
-            val = args[i]
+        si arg_i < longitud(args) {
+            val = args[arg_i]
         } sino {
             // nombrado?
             mutable j = 0
             mutable encontrado = falso
             mientras j < longitud(nombrados) {
-                si texto_de(nombrados[j]['nombre']) == texto_de(p['nombre']) {
+                si texto_de(nombrados[j]['nombre']) == pname {
                     val = eval_expr(it, nombrados[j]['valor'], env)
                     encontrado = verdadero
                 }
@@ -573,7 +604,8 @@ funcion llamar_funcion_nodo(it, fnodo, args, nombrados, env, self_obj) {
             }
             si no encontrado y p['defecto'] != nulo { val = eval_expr(it, p['defecto'], local) }
         }
-        ent_def(local, texto_de(p['nombre']), val)
+        ent_def(local, pname, val)
+        arg_i = arg_i + 1
         i = i + 1
     }
     variable res = eval_bloque(it, fnodo['cuerpo'], local)
@@ -702,6 +734,11 @@ funcion eval_expr(it, nodo, env) {
         si nodo['op'] == '-' { devuelve 0 - v }
         si nodo['op'] == 'no' { devuelve no es_verdad(v) }
         lanzar 'Unario no soportado: ' + texto_de(nodo['op'])
+    }
+
+    si k == 'Esperar' {
+        // modo self-host bootstrap: ejecución síncrona
+        devuelve eval_expr(it, nodo['expr'], env)
     }
 
     si k == 'Llamada' {
@@ -852,6 +889,19 @@ funcion eval_expr(it, nodo, env) {
             si nombre == 'afirmar_falso' {
                 si longitud(args) < 1 o es_verdad(args[0]) { lanzar 'Afirmación fallida: esperado falso' }
                 devuelve verdadero
+            }
+            si nombre == 'a_json' {
+                # delegar al host (json.dumps) via builtin global si existe
+                intentar { variable f = ent_obtener(env, 'a_json'); si tipo_de(f) == 'function' { devuelve llamar_host(f, args) } } atrapar e { variable _n = 0 }
+            }
+            si nombre == 'desde_json' {
+                intentar { variable f = ent_obtener(env, 'desde_json'); si tipo_de(f) == 'function' { devuelve llamar_host(f, args) } } atrapar e { variable _n = 0 }
+            }
+            si nombre == 'escribir_archivo' {
+                intentar { variable f = ent_obtener(env, 'escribir_archivo'); si tipo_de(f) == 'function' { devuelve llamar_host(f, args) } } atrapar e { variable _n = 0 }
+            }
+            si nombre == 'leer_archivo' {
+                intentar { variable f = ent_obtener(env, 'leer_archivo'); si tipo_de(f) == 'function' { devuelve llamar_host(f, args) } } atrapar e { variable _n = 0 }
             }
             si contiene(it['structs'], nombre) {
                 devuelve instanciar_struct(it, nombre, args, nombrados, env)

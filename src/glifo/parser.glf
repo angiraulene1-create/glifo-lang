@@ -702,7 +702,7 @@ funcion parsear_primario(p) {
     si p_es(p, 'FALSO') { p_avanzar(p); devuelve { 'kind': 'Literal', 'valor': falso, 'tipo_lit': 'logico' } }
     si p_es(p, 'NULO') { p_avanzar(p); devuelve { 'kind': 'Literal', 'valor': nulo, 'tipo_lit': 'nulo' } }
     // lambda fn(x) => expr  o  fn(x) { ... }
-    si p_es(p, 'IDENT') y texto_de(p_actual(p).valor) == 'fn' {
+    si p_es(p, 'IDENT') y texto_de(p_actual(p).valor) == 'fn' y p_mirar(p, 1).kind == 'PAREN_IZQ' {
         p_avanzar(p)
         p_comer(p, 'PAREN_IZQ', "Se esperaba '(' en fn")
         variable params_fn = []

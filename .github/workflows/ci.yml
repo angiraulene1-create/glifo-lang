@@ -37,3 +37,13 @@ jobs:
           set -e
           python3 glifo.py probar ejemplos/prueba.glf
           python3 glifo.py probar ejemplos/pruebas_nuevo.glf
+
+      - name: Self-host (front-end + intérprete en Glifo)
+        run: |
+          set -e
+          python3 glifo.py ejecutar src/glifo/compilador.glf ejemplos/hola.glf
+          python3 glifo.py ejecutar src/glifo/verificador.glf ejemplos/metodos.glf
+          python3 glifo.py ejecutar src/glifo/interprete.glf ejemplos/hola.glf
+          python3 glifo.py ejecutar src/glifo/interprete.glf ejemplos/propagar.glf
+          python3 glifo.py ejecutar src/glifo/cli.glf -- version
+          python3 glifo.py ejecutar src/glifo/pruebas.glf -- ejemplos/prueba.glf
